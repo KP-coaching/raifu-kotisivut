@@ -1,7 +1,7 @@
 {
  "versio": 1,
  "kilpailu": "splfs2627",
- "paivitetty": "2026-11-30T13:33:48Z",
+ "paivitetty": "2026-11-30T13:57:47Z",
  "ottelut": [
   {
    "pvm": "2026-09-19",
@@ -245,5 +245,118 @@
    "tapa": "",
    "logo": "https://cdn.torneopal.net/logo/palloliitto/82x.png"
   }
- ]
+ ],
+ "sarjataulukko": {
+  "tarkistettu": "2026-11-30T13:57:47Z",
+  "rivit": [
+   {
+    "sija": 1,
+    "joukkue": "RaiFu",
+    "oma": true,
+    "pelit": 8,
+    "tehdyt": 58,
+    "paastetyt": 11,
+    "pisteet": 24
+   },
+   {
+    "sija": 2,
+    "joukkue": "PaRi",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 34,
+    "paastetyt": 9,
+    "pisteet": 23
+   },
+   {
+    "sija": 3,
+    "joukkue": "HIFK FS",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 41,
+    "paastetyt": 16,
+    "pisteet": 20
+   },
+   {
+    "sija": 4,
+    "joukkue": "Ilves FS",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 22,
+    "paastetyt": 15,
+    "pisteet": 13
+   },
+   {
+    "sija": 5,
+    "joukkue": "PU-62",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 27,
+    "paastetyt": 23,
+    "pisteet": 12
+   },
+   {
+    "sija": 6,
+    "joukkue": "Mad Max",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 24,
+    "paastetyt": 30,
+    "pisteet": 10
+   },
+   {
+    "sija": 7,
+    "joukkue": "FC Halikko",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 20,
+    "paastetyt": 26,
+    "pisteet": 10
+   },
+   {
+    "sija": 8,
+    "joukkue": "FC Nokia",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 19,
+    "paastetyt": 24,
+    "pisteet": 8
+   },
+   {
+    "sija": 9,
+    "joukkue": "GFT",
+    "oma": false,
+    "pelit": 9,
+    "tehdyt": 18,
+    "paastetyt": 25,
+    "pisteet": 8
+   },
+   {
+    "sija": 10,
+    "joukkue": "Riemu",
+    "oma": false,
+    "pelit": 9,
+    "tehdyt": 22,
+    "paastetyt": 50,
+    "pisteet": 8
+   },
+   {
+    "sija": 11,
+    "joukkue": "FC Sport Vaasa",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 16,
+    "paastetyt": 53,
+    "pisteet": 6
+   },
+   {
+    "sija": 12,
+    "joukkue": "FC Seinäjoki",
+    "oma": false,
+    "pelit": 8,
+    "tehdyt": 15,
+    "paastetyt": 34,
+    "pisteet": 5
+   }
+  ]
+ }
 }
