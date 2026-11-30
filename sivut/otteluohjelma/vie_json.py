@@ -55,6 +55,21 @@ def tarkista(uusi, vanha, salli_muutos=False):
     return None
 
 
+# Muuttumattomat ottelut julkaistaan silti kerran vuorokaudessa, jotta sivu näyttää tuoreen tarkistusajan.
+TARKISTUSVALI = dt.timedelta(hours=20)
+
+
+def pitaa_julkaista(uusi, vanha):
+    if not vanha or any(vanha.get(k) != uusi[k] for k in ("versio", "kilpailu", "ottelut")):
+        return True
+    try:
+        ennen = dt.datetime.strptime(vanha["paivitetty"], "%Y-%m-%dT%H:%M:%SZ")
+        nyt = dt.datetime.strptime(uusi["paivitetty"], "%Y-%m-%dT%H:%M:%SZ")
+    except (KeyError, TypeError, ValueError):
+        return True
+    return nyt - ennen >= TARKISTUSVALI
+
+
 def kirjoita(polku, tiedot):
     """Kirjoittaa tiedoston kokonaan tai ei lainkaan."""
     sisalto = json.dumps(tiedot, ensure_ascii=False, indent=1) + "\n"
@@ -71,6 +86,8 @@ def main(argv=None):
     ap.add_argument("--kilpailu", required=True)
     ap.add_argument("--ulos", default="ottelut.json")
     ap.add_argument("--salli-muutos", action="store_true")
+    ap.add_argument("--vain-jos-muuttunut", action="store_true",
+                    help="älä kirjoita, jos ottelut ovat ennallaan ja edellinen tarkistusaika on tuore")
     a = ap.parse_args(argv)
     avain = hae_taso.lue_env().get("PALLOLIITTO_API_KEY")
     if not avain:
@@ -87,6 +104,9 @@ def main(argv=None):
     virhe = tarkista(uusi, vanha, a.salli_muutos)
     if virhe:
         sys.exit(f"Ei päivitetty: {virhe}")
+    if a.vain_jos_muuttunut and not pitaa_julkaista(uusi, vanha):
+        print("Ei muutoksia. Tiedostoa ei kirjoitettu.")
+        return
     kirjoita(polku, uusi)
     muuttui = not vanha or vanha.get("ottelut") != uusi["ottelut"]
     print(f'{len(uusi["ottelut"])} ottelua, {sum(bool(o["tulos"]) for o in uusi["ottelut"])} tulosta. '

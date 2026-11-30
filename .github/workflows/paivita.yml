@@ -1,34 +1,34 @@
 name: Hae ottelut
 
-# Vaiheessa 2 vain käsin käynnistettävä koehaku. Ajastus ja julkaisu lisätään vaiheessa 3.
 on:
   workflow_dispatch:
+    inputs:
+      salli_muutos:
+        description: "Hyväksy otteluiden tai tulosten väheneminen (tarkista ensin tulospalvelusta)"
+        type: boolean
+        default: false
+  # Vaihe 3c: ota ajastus käyttöön poistamalla kommenttimerkit. Ajat ovat UTC-aikaa.
+  # schedule:
+  #   - cron: "17 * * * *"          # kerran tunnissa
+  #   - cron: "*/15 10-19 * * 6,0"  # viikonlopun peliajat 15 minuutin välein
 
 permissions:
-  contents: read
+  contents: write
+
+concurrency:
+  group: ottelutiedot
+  cancel-in-progress: false
 
 jobs:
-  hae:
+  julkaise:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
       - name: Testit (ei verkkoa eikä avainta)
-        run: python3 -B tests/test_vienti.py
-      - name: Hae ottelut Tasosta
+        run: python3 -B -m unittest discover -s tests -p "test_*.py"
+      - name: Hae ja julkaise
         env:
           PALLOLIITTO_API_KEY: ${{ secrets.PALLOLIITTO_API_KEY }}
-        run: python3 -B sivut/otteluohjelma/vie_json.py --joukkue 104631 --kilpailu splfs2627 --ulos ottelut.json
-      # Artefaktia ei tallenneta: se kuluttaisi tilin yhteistä tallennustilaa. Tulos tarkistetaan lokiin.
-      - name: Tarkista tulostiedosto
-        run: |
-          python3 -B - <<'PY'
-          import json
-          d = json.load(open("ottelut.json", encoding="utf-8"))
-          o = d["ottelut"]
-          sallitut = {"pvm", "klo", "koti", "vastustaja", "paikka", "tulos", "lopputulos", "tapa", "logo"}
-          assert all(set(x) == sallitut for x in o), "ylimaaraisia kenttia"
-          print("ottelut", len(o), "| tulokset", sum(bool(x["tulos"]) for x in o), "| logot", sum(bool(x["logo"]) for x in o), "| vain sallitut kentat")
-          PY
+          SALLI_MUUTOS: ${{ inputs.salli_muutos || 'false' }}
+        run: sh automaatio/julkaise.sh
