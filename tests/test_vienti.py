@@ -143,9 +143,10 @@ class Vienti(unittest.TestCase):
         self.assertIsNone(virhe)
 
     def taulu(self, pisteet=24, **muut):
-        r = [dict(current_standing="1", team_id="5", team_name="RaiFu", matches_played="8", goals_for="58",
+        pisteytys = dict(matches_won="6", matches_tiedwon="1", matches_tied="0", matches_lost="1")
+        r = [dict(pisteytys, current_standing="1", team_id="5", team_name="RaiFu", matches_played="8", goals_for="58",
                   goals_against="11", points=str(pisteet), player_name="EI SAA NÄKYÄ"),
-             dict(current_standing="2", team_id="9", team_name="Muu", matches_played="8", goals_for="34",
+             dict(pisteytys, current_standing="2", team_id="9", team_name="Muu", matches_played="8", goals_for="34",
                   goals_against="9", points="23")]
         r[1].update(muut)
         return {"matches": [ottelu(i) for i in range(1, 11)], "groups": [{"group_id": "1", "group_name": "Runkosarja"}],
@@ -159,9 +160,31 @@ class Vienti(unittest.TestCase):
     def test_sarjataulukko(self):
         d = self.aja_taulu(self.taulu())
         self.assertEqual(d["sarjataulukko"]["tarkistettu"], d["paivitetty"])
-        self.assertEqual(d["sarjataulukko"]["rivit"][0], dict(sija=1, joukkue="RaiFu", oma=True, pelit=8,
-                                                              tehdyt=58, paastetyt=11, pisteet=24))
+        rivi = d["sarjataulukko"]["rivit"][0]
+        self.assertEqual({k: rivi[k] for k in ("sija", "joukkue", "oma", "pelit", "v3", "v2", "v1", "v0", "tehdyt", "paastetyt", "pisteet")},
+                         dict(sija=1, joukkue="RaiFu", oma=True, pelit=8, v3=6, v2=1, v1=0, v0=1, tehdyt=58, paastetyt=11, pisteet=24))
+        self.assertEqual(set(rivi) - {"sija", "joukkue", "oma", "pelit", "v3", "v2", "v1", "v0", "tehdyt", "paastetyt", "pisteet"},
+                         {"muoto", "seuraava", "logo", "jatko", "jatko_nimi"})
         self.assertNotIn("EI SAA", self.polku.read_text())
+
+    def test_jatkomerkinnat(self):
+        lohko = {"next_stage_levels": "8,2,1,1,0,0", "next_stage_level_texts": ["Puolivälieriin", "", "Liigakarsintaan", "Futsal-Ykköseen"]}
+        t = hae_taso.jatkotasot(lohko, 12)
+        self.assertEqual({s for s, (_, n) in t.items() if n == "Puolivälieriin"}, set(range(1, 9)))
+        self.assertEqual((t[9], t[10], t[11], t[12]), ((2, ""), (2, ""), (3, "Liigakarsintaan"), (4, "Futsal-Ykköseen")))
+        self.assertEqual(hae_taso.jatkotasot(lohko, 10), {})
+        self.assertEqual(hae_taso.jatkotasot({}, 12), {})
+
+    def test_viisi_viimeisinta_ja_seuraava(self):
+        def m(nro, pvm, a, b, tulos=("3", "1"), tila="Played", **muut):
+            return dict(match_id=nro, date=pvm, time="12:00", team_A_id=a, team_B_id=b, team_A_name=f"J{a}", team_B_name=f"J{b}",
+                        fs_A=tulos[0], fs_B=tulos[1], status=tila, **muut)
+        ottelut = [m(i, f"2026-10-{i:02d}", "5", "9") for i in range(1, 7)]
+        ottelut += [m(7, "2026-10-20", "9", "5"), m(8, "2026-10-21", "5", "9", ("2", "2")),
+                    m(9, "2026-10-22", "5", "9", ("1", "0"), "Live"),
+                    m(11, "2026-12-20", "5", "7", ("", ""), "Fixture"), m(10, "2026-12-05", "8", "5", ("", ""), "Fixture")]
+        self.assertEqual(hae_taso.muoto_ja_seuraava(ottelut, "5", "2026-12-01"), ("VVVHT", "J8"))
+        self.assertEqual(hae_taso.muoto_ja_seuraava([], "5", "2026-12-01"), ("", ""))
 
     def test_pelkka_taulukon_muutos_julkaistaan(self):
         self.aja_taulu(self.taulu())

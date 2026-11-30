@@ -8,7 +8,7 @@ Avain luetaan projektin .env-tiedostosta. Sitä ei tulosteta eikä tallenneta mu
       --joukkue ID    (oletus: PALLOLIITTO_TEAM_ID)
       --kilpailu ID   rajaa yhteen kilpailuun (oletus: PALLOLIITTO_COMPETITION_ID)
 """
-import argparse, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
+import argparse, datetime as dt, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
 
 HERE = pathlib.Path(__file__).resolve().parent
 ENV = HERE.parent.parent / ".env"
@@ -124,8 +124,41 @@ def ottelurivit(ottelut, joukkue):
     return rivit, logot
 
 
-def sarjataulukko_riveiksi(taulu, joukkue):
+def muoto_ja_seuraava(ottelut, tunnus, tanaan):
+    """Tulospalvelun "5 viim" (vanhin ensin, V/T/H) ja "Seuraava" (vastustajan nimi) lohkon otteluista."""
+    omat = sorted((o for o in ottelut if tunnus in (str(o.get("team_A_id")), str(o.get("team_B_id")))),
+                  key=lambda o: (str(o.get("date") or ""), str(o.get("time") or "")))
+    muoto, seuraava = "", ""
+    for o in omat:
+        tila = str(o.get("status") or "").lower()
+        koti = str(o.get("team_A_id")) == tunnus
+        if tila == "played" and str(o.get("fs_A") or "").isdigit() and str(o.get("fs_B") or "").isdigit():
+            muoto += {"voitto": "V", "tasapeli": "T", "tappio": "H"}[ratkaisu(o, koti).split("|")[0]]
+        elif not seuraava and tila in ("fixture", "planned") and str(o.get("date") or "") >= tanaan:
+            seuraava = siisti(o.get("team_B_name" if koti else "team_A_name"))[:60]
+    return muoto[-5:], seuraava
+
+
+def jatkotasot(lohko, joukkueita):
+    """Palloliiton viralliset jatkomerkinnät: sija -> (taso 1..n, nimi). Esim. 8,2,1,1 + tekstit."""
+    maarat = [x.strip() for x in str((lohko or {}).get("next_stage_levels") or "").split(",")]
+    maarat = [int(x) if x.isdigit() else 0 for x in maarat]
+    nimet = (lohko or {}).get("next_stage_level_texts")
+    nimet = nimet if isinstance(nimet, list) else []
+    tulos, sija = {}, 1
+    if sum(maarat) > joukkueita:
+        return tulos  # ristiriitaista tietoa ei näytetä
+    for i, maara in enumerate(maarat):
+        for _ in range(maara):
+            tulos[sija] = (i + 1, siisti(nimet[i])[:40] if i < len(nimet) else "")
+            sija += 1
+    return tulos
+
+
+def sarjataulukko_riveiksi(taulu, joukkue, ottelut=(), logot=None, tanaan=None, lohko=None):
     """Vain julkaistavat kentät sijoitusjärjestyksessä. ValueError, jos taulukko näyttää vialliselta."""
+    tanaan = tanaan or dt.date.today().isoformat()
+    logot = logot or {}
     def luku(r, k):
         v = str(r.get(k) if r.get(k) is not None else "").strip()
         if not re.fullmatch(r"\d{1,4}", v):
@@ -136,11 +169,21 @@ def sarjataulukko_riveiksi(taulu, joukkue):
         nimi = siisti(r.get("team_name"))
         if not nimi or len(nimi) > 60:
             raise ValueError("joukkueen nimi puuttuu tai on liian pitkä")
-        rivit.append({"sija": luku(r, "current_standing"), "joukkue": nimi, "oma": str(r.get("team_id")) == joukkue,
-                      "pelit": luku(r, "matches_played"), "tehdyt": luku(r, "goals_for"),
-                      "paastetyt": luku(r, "goals_against"), "pisteet": luku(r, "points")})
+        tunnus = str(r.get("team_id"))
+        muoto, seuraava = muoto_ja_seuraava(ottelut, tunnus, tanaan)
+        logo = str(logot.get(tunnus) or "")
+        # v3, v2, v1, v0 = Tulospalvelun sarakkeet 3, 2, 1 ja 0 (ottelut, joista joukkue sai kyseisen pistemäärän).
+        rivit.append({"sija": luku(r, "current_standing"), "joukkue": nimi, "oma": tunnus == joukkue,
+                      "pelit": luku(r, "matches_played"), "v3": luku(r, "matches_won"), "v2": luku(r, "matches_tiedwon"),
+                      "v1": luku(r, "matches_tied"), "v0": luku(r, "matches_lost"), "tehdyt": luku(r, "goals_for"),
+                      "paastetyt": luku(r, "goals_against"), "pisteet": luku(r, "points"), "muoto": muoto,
+                      "seuraava": seuraava,
+                      "logo": logo if logo.startswith("https://cdn.torneopal.net/") and "?" not in logo else ""})
     if not 2 <= len(rivit) <= 30 or sum(r["oma"] for r in rivit) != 1:
         raise ValueError("rivien määrä on väärä tai oma joukkue puuttuu")
+    tasot = jatkotasot(lohko, len(rivit))
+    for r in rivit:
+        r["jatko"], r["jatko_nimi"] = tasot.get(r["sija"], (0, ""))
     return sorted(rivit, key=lambda r: r["sija"])
 
 
@@ -153,7 +196,19 @@ def hae_sarjataulukko(avain, joukkue, kilpailu, luokka):
     g = kutsu("getGroup", avain, group_id=runko["group_id"], **p)
     g = g.get("group", g)
     taulu = lista(g.get("live_standings"), "live_standings") or lista(g.get("teams"), "teams")
-    return sarjataulukko_riveiksi(taulu, joukkue)
+    ottelut = {}
+    for sivu in range(1, 6):
+        era = lista(kutsu("getMatches", avain, group_id=runko["group_id"], page_size=200, page_number=sivu, **p), "matches")
+        ennen = len(ottelut)
+        ottelut.update({str(o["match_id"]): o for o in era if o.get("match_id")})
+        if len(era) < 200 or len(ottelut) == ennen:
+            break
+    else:
+        raise ValueError("lohkon ottelulista jäi kesken")
+    if not ottelut:
+        raise ValueError("lohkon otteluita ei saatu")
+    logot = {str(t.get("team_id")): t.get("crest") for t in lista(g.get("teams"), "teams")}
+    return sarjataulukko_riveiksi(taulu, joukkue, list(ottelut.values()), logot, lohko=g)
 
 
 def main():
