@@ -73,8 +73,31 @@ class Vienti(unittest.TestCase):
         self.assertNotIn(AVAIN, teksti)
         d = json.loads(teksti)
         self.assertEqual(set(d), {"versio", "kilpailu", "paivitetty", "ottelut"})
-        self.assertEqual(set(d["ottelut"][0]), {"pvm", "klo", "koti", "vastustaja", "paikka", "tulos", "logo"})
+        self.assertEqual(set(d["ottelut"][0]), {"pvm", "klo", "koti", "vastustaja", "paikka", "tulos", "lopputulos", "tapa", "logo"})
         self.assertEqual(d["ottelut"][0]["tulos"], "2–1")
+
+    def test_lopputulokset(self):
+        tapaukset = [
+            # (kentät, joukkue koti?, lopputulos, tapa) – muodot kuten rajapinnan vanhoissa otteluissa
+            (dict(fs_A="3", fs_B="2", winner="Home"), True, "voitto", ""),
+            (dict(fs_A="1", fs_B="5", winner="Away"), True, "tappio", ""),
+            (dict(fs_A="1", fs_B="5", winner="Away"), False, "voitto", ""),
+            (dict(fs_A="5", fs_B="3", es_A="3", es_B="3", winner="Home"), True, "voitto", "JA"),
+            (dict(fs_A="3", fs_B="4", es_A="3", es_B="3", winner="Away"), True, "tappio", "JA"),
+            (dict(fs_A="6", fs_B="5", es_A="5", es_B="5", ps_A="2", ps_B="1", winner="Home"), True, "voitto", "VMK 2–1"),
+            (dict(fs_A="1", fs_B="1", es_A="1", es_B="1", ps_A="2", ps_B="3", winner="Away"), True, "tappio", "VMK 2–3"),
+            (dict(fs_A="2", fs_B="2", winner=""), True, "tasapeli", ""),
+            (dict(fs_A="4", fs_B="1", es_A="", es_B="", ps_A="0", ps_B="0", winner=""), True, "voitto", ""),
+        ]
+        for kentat, koti, odotettu, tapa in tapaukset:
+            with self.subTest(kentat=kentat, koti=koti):
+                self.polku.unlink(missing_ok=True)
+                if not koti:
+                    kentat = dict(kentat, team_A_id="9", team_A_name="Muu", team_B_id="5", team_B_name="RaiFu")
+                virhe, _ = self.aja({"matches": [ottelu(1, **kentat)]})
+                self.assertIsNone(virhe)
+                o = json.loads(self.polku.read_text())["ottelut"][0]
+                self.assertEqual((o["lopputulos"], o["tapa"]), (odotettu, tapa))
 
     def test_vieras_logo_hylataan(self):
         virhe, _ = self.aja({"matches": [ottelu(1, club_B_crest="https://paha.example/x.png")]})

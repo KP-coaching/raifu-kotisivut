@@ -76,6 +76,26 @@ def hae_ottelut(avain, joukkue, kilpailu):
     return list(kaikki.values())
 
 
+def ratkaisu(o, koti):
+    """'voitto' | 'tappio' | 'tasapeli', tarvittaessa '|JA' tai '|VMK 2-3' (koti-vieras)."""
+    def pari(a, b):
+        a, b = str(o.get(a) if o.get(a) is not None else "").strip(), str(o.get(b) if o.get(b) is not None else "").strip()
+        return (int(a), int(b)) if a.isdigit() and b.isdigit() else None
+    voittaja = str(o.get("winner") or "").lower()
+    lopullinen = pari("fs_A", "fs_B")
+    if voittaja in ("home", "away"):
+        tulos = "voitto" if (voittaja == "home") == koti else "tappio"
+    elif lopullinen[0] == lopullinen[1]:
+        tulos = "tasapeli"
+    else:
+        tulos = "voitto" if (lopullinen[0] > lopullinen[1]) == koti else "tappio"
+    vmk = pari("ps_A", "ps_B")
+    if vmk and vmk != (0, 0):
+        return f"{tulos}|VMK {vmk[0]}-{vmk[1]}"
+    # Rajapinta täyttää es-kentät, kun ottelu on mennyt jatkoajalle.
+    return f"{tulos}|JA" if pari("es_A", "es_B") else tulos
+
+
 def ottelurivit(ottelut, joukkue):
     rivit, logot = [], {}
     for o in sorted(ottelut, key=lambda o: (o.get("date") or "", o.get("time") or "")):
@@ -96,7 +116,8 @@ def ottelurivit(ottelut, joukkue):
         # Tulosta ei näytetä tulevalle ottelulle, vaikka kentissä olisi nollat.
         if a.isdigit() and b.isdigit() and str(o.get("status") or "").lower() not in ("fixture", "planned"):
             tulos = f"{a}-{b}"
-        rivit.append("; ".join([aika, vastus, "koti" if koti else "vieras", siisti(o.get("venue_name")), tulos]))
+        loppu = ratkaisu(o, koti) if tulos else ""
+        rivit.append("; ".join([aika, vastus, "koti" if koti else "vieras", siisti(o.get("venue_name")), tulos, loppu]))
         logo = str(o.get("club_B_crest" if koti else "club_A_crest") or "")
         if logo.startswith("https://") and "?" not in logo and "@" not in logo:
             logot[vastus] = logo

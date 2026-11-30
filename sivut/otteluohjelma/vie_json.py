@@ -27,6 +27,8 @@ def rakenna(rivit, logot, kilpailu, nyt):
             "vastustaja": o["vastustaja"],
             "paikka": o["paikka"],
             "tulos": o["tulos"],
+            "lopputulos": o["lopputulos"] if o["tulos"] else "",
+            "tapa": o["tapa"],
             "logo": logo if logo.startswith(LOGO_ALKU) else "",
         })
     ottelut.sort(key=lambda o: (o["pvm"], o["klo"]))
