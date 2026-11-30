@@ -35,6 +35,18 @@ def rakenna(rivit, logot, kilpailu, nyt):
     return {"versio": 1, "kilpailu": kilpailu, "paivitetty": nyt.strftime("%Y-%m-%dT%H:%M:%SZ"), "ottelut": ottelut}
 
 
+def taulukko(avain, a, vanha, nyt_leima):
+    """Sarjataulukko tai edellinen taulukko, jos haku ei onnistu. Virhe ei estä otteluiden päivitystä."""
+    try:
+        rivit = hae_taso.hae_sarjataulukko(avain, a.joukkue, a.kilpailu, a.sarjaluokka)
+        return {"tarkistettu": nyt_leima, "rivit": rivit}
+    except (SystemExit, ValueError, KeyError, TypeError, AttributeError) as e:
+        print(f"Varoitus: sarjataulukkoa ei päivitetty: {str(e).replace(avain, '***')}", file=sys.stderr)
+        if vanha and vanha.get("kilpailu") == a.kilpailu:
+            return vanha.get("sarjataulukko")
+        return None
+
+
 def tarkista(uusi, vanha, salli_muutos=False):
     """Palauttaa virheilmoituksen tai None."""
     if not uusi["ottelut"]:
@@ -62,6 +74,8 @@ TARKISTUSVALI = dt.timedelta(hours=20)
 def pitaa_julkaista(uusi, vanha):
     if not vanha or any(vanha.get(k) != uusi[k] for k in ("versio", "kilpailu", "ottelut")):
         return True
+    if (vanha.get("sarjataulukko") or {}).get("rivit") != (uusi.get("sarjataulukko") or {}).get("rivit"):
+        return True
     try:
         ennen = dt.datetime.strptime(vanha["paivitetty"], "%Y-%m-%dT%H:%M:%SZ")
         nyt = dt.datetime.strptime(uusi["paivitetty"], "%Y-%m-%dT%H:%M:%SZ")
@@ -86,6 +100,7 @@ def main(argv=None):
     ap.add_argument("--kilpailu", required=True)
     ap.add_argument("--ulos", default="ottelut.json")
     ap.add_argument("--salli-muutos", action="store_true")
+    ap.add_argument("--sarjaluokka", help="esim. FNL; lisää tiedostoon runkosarjan sarjataulukon")
     ap.add_argument("--vain-jos-muuttunut", action="store_true",
                     help="älä kirjoita, jos ottelut ovat ennallaan ja edellinen tarkistusaika on tuore")
     a = ap.parse_args(argv)
@@ -104,6 +119,10 @@ def main(argv=None):
     virhe = tarkista(uusi, vanha, a.salli_muutos)
     if virhe:
         sys.exit(f"Ei päivitetty: {virhe}")
+    if a.sarjaluokka:
+        t = taulukko(avain, a, vanha, uusi["paivitetty"])
+        if t:
+            uusi["sarjataulukko"] = t
     if a.vain_jos_muuttunut and not pitaa_julkaista(uusi, vanha):
         print("Ei muutoksia. Tiedostoa ei kirjoitettu.")
         return

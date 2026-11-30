@@ -24,7 +24,7 @@ else
   exit 1
 fi
 
-set -- --joukkue 104631 --kilpailu splfs2627 --ulos "$D/ottelut.json" --vain-jos-muuttunut
+set -- --joukkue 104631 --kilpailu splfs2627 --sarjaluokka FNL --ulos "$D/ottelut.json" --vain-jos-muuttunut
 if [ "${SALLI_MUUTOS:-false}" = "true" ]; then set -- "$@" --salli-muutos; fi
 ${RF_HAKU:-python3 -B sivut/otteluohjelma/vie_json.py} "$@"
 

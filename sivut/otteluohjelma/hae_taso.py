@@ -124,6 +124,38 @@ def ottelurivit(ottelut, joukkue):
     return rivit, logot
 
 
+def sarjataulukko_riveiksi(taulu, joukkue):
+    """Vain julkaistavat kentät sijoitusjärjestyksessä. ValueError, jos taulukko näyttää vialliselta."""
+    def luku(r, k):
+        v = str(r.get(k) if r.get(k) is not None else "").strip()
+        if not re.fullmatch(r"\d{1,4}", v):
+            raise ValueError(f"kenttä {k} ei ole luku")
+        return int(v)
+    rivit = []
+    for r in taulu:
+        nimi = siisti(r.get("team_name"))
+        if not nimi or len(nimi) > 60:
+            raise ValueError("joukkueen nimi puuttuu tai on liian pitkä")
+        rivit.append({"sija": luku(r, "current_standing"), "joukkue": nimi, "oma": str(r.get("team_id")) == joukkue,
+                      "pelit": luku(r, "matches_played"), "tehdyt": luku(r, "goals_for"),
+                      "paastetyt": luku(r, "goals_against"), "pisteet": luku(r, "points")})
+    if not 2 <= len(rivit) <= 30 or sum(r["oma"] for r in rivit) != 1:
+        raise ValueError("rivien määrä on väärä tai oma joukkue puuttuu")
+    return sorted(rivit, key=lambda r: r["sija"])
+
+
+def hae_sarjataulukko(avain, joukkue, kilpailu, luokka):
+    p = dict(competition_id=kilpailu, category_id=luokka)
+    lohkot = lista(kutsu("getGroups", avain, **p), "groups")
+    runko = next((g for g in lohkot if "runko" in str(g.get("group_name", "")).lower()), None)
+    if not runko:
+        raise ValueError("runkosarjan lohkoa ei löytynyt")
+    g = kutsu("getGroup", avain, group_id=runko["group_id"], **p)
+    g = g.get("group", g)
+    taulu = lista(g.get("live_standings"), "live_standings") or lista(g.get("teams"), "teams")
+    return sarjataulukko_riveiksi(taulu, joukkue)
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("toiminto", choices=["joukkueet", "ottelut"])

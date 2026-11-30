@@ -142,6 +142,41 @@ class Vienti(unittest.TestCase):
         virhe, _ = self.aja({"matches": [ottelu(i) for i in range(1, 10)]}, "--salli-muutos")
         self.assertIsNone(virhe)
 
+    def taulu(self, pisteet=24, **muut):
+        r = [dict(current_standing="1", team_id="5", team_name="RaiFu", matches_played="8", goals_for="58",
+                  goals_against="11", points=str(pisteet), player_name="EI SAA NÄKYÄ"),
+             dict(current_standing="2", team_id="9", team_name="Muu", matches_played="8", goals_for="34",
+                  goals_against="9", points="23")]
+        r[1].update(muut)
+        return {"matches": [ottelu(i) for i in range(1, 11)], "groups": [{"group_id": "1", "group_name": "Runkosarja"}],
+                "group": {"live_standings": r}}
+
+    def aja_taulu(self, vastaus):
+        virhe, _ = self.aja(vastaus, "--sarjaluokka", "FNL", "--vain-jos-muuttunut")
+        self.assertIsNone(virhe)
+        return json.loads(self.polku.read_text())
+
+    def test_sarjataulukko(self):
+        d = self.aja_taulu(self.taulu())
+        self.assertEqual(d["sarjataulukko"]["tarkistettu"], d["paivitetty"])
+        self.assertEqual(d["sarjataulukko"]["rivit"][0], dict(sija=1, joukkue="RaiFu", oma=True, pelit=8,
+                                                              tehdyt=58, paastetyt=11, pisteet=24))
+        self.assertNotIn("EI SAA", self.polku.read_text())
+
+    def test_pelkka_taulukon_muutos_julkaistaan(self):
+        self.aja_taulu(self.taulu())
+        self.assertEqual(self.aja_taulu(self.taulu(pisteet=27))["sarjataulukko"]["rivit"][0]["pisteet"], 27)
+
+    def test_viallinen_taulukko_ei_esta_otteluita(self):
+        vanha = self.aja_taulu(self.taulu())["sarjataulukko"]
+        for nimi, v in (("ei-lohkoa", dict(self.taulu(), groups=[])), ("ei-lukua", self.taulu(points="x")),
+                        ("kaksi-omaa", self.taulu(team_id="5"))):
+            with self.subTest(nimi):
+                v["matches"][0]["venue_name"] = f"Halli {nimi}"
+                d = self.aja_taulu(v)
+                self.assertEqual(d["ottelut"][0]["paikka"], f"Halli {nimi}")
+                self.assertEqual(d["sarjataulukko"], vanha)
+
     def test_viallinen_vanha_tiedosto(self):
         self.polku.write_text("{rikki")
         virhe, _ = self.aja({"matches": [ottelu(1)]})
