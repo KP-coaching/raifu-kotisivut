@@ -1,0 +1,143 @@
+#!/usr/bin/env python3
+"""Hakee joukkueen ottelut Palloliiton Taso-rajapinnasta ottelulistaa varten.
+
+Avain luetaan projektin .env-tiedostosta. Sitä ei tulosteta eikä tallenneta muualle.
+
+  python3 hae_taso.py joukkueet           näyttää seuran joukkueet ja niiden tunnisteet
+  python3 hae_taso.py ottelut             tekee taso-ottelut.txt ja taso-logot.txt
+      --joukkue ID    (oletus: PALLOLIITTO_TEAM_ID)
+      --kilpailu ID   rajaa yhteen kilpailuun (oletus: PALLOLIITTO_COMPETITION_ID)
+"""
+import argparse, json, os, pathlib, re, sys, urllib.error, urllib.parse, urllib.request
+
+HERE = pathlib.Path(__file__).resolve().parent
+ENV = HERE.parent.parent / ".env"
+OSOITE = "https://spl.torneopal.fi/taso/rest/"
+
+
+def lue_env():
+    arvot = {}
+    if ENV.exists():
+        for rivi in ENV.read_text(encoding="utf-8-sig").splitlines():
+            if "=" in rivi and not rivi.lstrip().startswith("#"):
+                k, v = rivi.split("=", 1)
+                arvot[k.strip()] = v.strip().strip("\"'")
+    # Ympäristömuuttujat ohittavat .env-tiedoston (ajastettu haku saa avaimen näin).
+    arvot.update({k: v for k, v in os.environ.items() if k.startswith("PALLOLIITTO_") and v})
+    return arvot
+
+
+def kutsu(metodi, avain, **parametrit):
+    q = {"api_key": avain, **{k: v for k, v in parametrit.items() if v}}
+    pyynto = urllib.request.Request(OSOITE + metodi + "?" + urllib.parse.urlencode(q),
+                                    headers={"Accept": "application/json", "User-Agent": "raifu-futsal"})
+    # Virheilmoituksiin ei saa koskaan päätyä osoitetta, koska siinä on avain.
+    try:
+        with urllib.request.urlopen(pyynto, timeout=30) as vastaus:
+            data = json.load(vastaus)
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Taso {metodi}: palvelin vastasi HTTP {e.code}.")
+    except urllib.error.URLError as e:
+        sys.exit(f"Taso {metodi}: yhteys ei onnistunut ({type(e.reason).__name__}).")
+    except (ValueError, OSError) as e:
+        sys.exit(f"Taso {metodi}: vastausta ei voitu lukea ({type(e).__name__}).")
+    virhe = (data.get("call") or {}).get("error") or data.get("error")
+    if virhe:
+        sys.exit(f"Taso {metodi}: {str(virhe).replace(avain, '***')}")
+    return data
+
+
+def lista(arvo, nimi):
+    if isinstance(arvo, list):
+        return arvo
+    if isinstance(arvo, dict):
+        if isinstance(arvo.get(nimi), list):
+            return arvo[nimi]
+        if "data" in arvo:
+            return lista(arvo["data"], nimi)
+    return []
+
+
+def siisti(arvo):
+    return re.sub(r"[;\r\n]+", " ", str(arvo or "")).strip()
+
+
+def hae_ottelut(avain, joukkue, kilpailu):
+    kaikki = {}
+    for sivu in range(1, 11):
+        era = lista(kutsu("getMatches", avain, team_id=joukkue, competition_id=kilpailu,
+                          page_size=100, page_number=sivu), "matches")
+        ennen = len(kaikki)
+        kaikki.update({str(o["match_id"]): o for o in era if o.get("match_id")})
+        if len(era) < 100 or len(kaikki) == ennen:
+            break
+    else:
+        sys.exit("Ottelulista jäi kesken: sivutusraja täyttyi.")
+    return list(kaikki.values())
+
+
+def ottelurivit(ottelut, joukkue):
+    rivit, logot = [], {}
+    for o in sorted(ottelut, key=lambda o: (o.get("date") or "", o.get("time") or "")):
+        koti = str(o.get("team_A_id")) == joukkue
+        if not koti and str(o.get("team_B_id")) != joukkue:
+            continue
+        pvm = re.fullmatch(r"(\d{4})-(\d\d)-(\d\d)", str(o.get("date") or ""))
+        vastus = siisti(o.get("team_B_name" if koti else "team_A_name"))
+        if not pvm or not vastus:
+            continue
+        v, k, p = pvm.groups()
+        aika = f"{int(p)}.{int(k)}.{v}"
+        kello = str(o.get("time") or "")[:5]
+        if re.fullmatch(r"\d\d:\d\d", kello) and kello != "00:00":
+            aika += " " + kello
+        tulos = ""
+        a, b = str(o.get("fs_A") or "").strip(), str(o.get("fs_B") or "").strip()
+        # Tulosta ei näytetä tulevalle ottelulle, vaikka kentissä olisi nollat.
+        if a.isdigit() and b.isdigit() and str(o.get("status") or "").lower() not in ("fixture", "planned"):
+            tulos = f"{a}-{b}"
+        rivit.append("; ".join([aika, vastus, "koti" if koti else "vieras", siisti(o.get("venue_name")), tulos]))
+        logo = str(o.get("club_B_crest" if koti else "club_A_crest") or "")
+        if logo.startswith("https://") and "?" not in logo and "@" not in logo:
+            logot[vastus] = logo
+    return rivit, logot
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("toiminto", choices=["joukkueet", "ottelut"])
+    ap.add_argument("--joukkue")
+    ap.add_argument("--kilpailu")
+    a = ap.parse_args()
+    env = lue_env()
+    avain = env.get("PALLOLIITTO_API_KEY")
+    if not avain:
+        sys.exit(f"Lisää avain tiedostoon {ENV} riville PALLOLIITTO_API_KEY=")
+
+    if a.toiminto == "joukkueet":
+        data = kutsu("getClub", avain)
+        joukkueet = lista((data.get("club") or {}).get("teams") or data.get("teams"), "teams")
+        for j in joukkueet:
+            sarjat = list(lista(j.get("categories"), "categories"))
+            if j.get("primary_category"):
+                sarjat.append(j["primary_category"])
+            for s in {(s.get("competition_id"), s.get("category_name")) for s in sarjat}:
+                print(f"{j.get('team_id')}  {j.get('team_name')}  |  {s[0]}  |  {s[1]}")
+        print(f"{len(joukkueet)} joukkuetta.")
+        return
+
+    joukkue = a.joukkue or env.get("PALLOLIITTO_TEAM_ID")
+    if not joukkue or not joukkue.isdigit():
+        sys.exit("Anna joukkueen numerotunniste: --joukkue 12345 tai PALLOLIITTO_TEAM_ID .env-tiedostoon.")
+    kilpailu = a.kilpailu or env.get("PALLOLIITTO_COMPETITION_ID")
+    rivit, logot = ottelurivit(hae_ottelut(avain, joukkue, kilpailu), joukkue)
+    if not rivit:
+        sys.exit("Otteluita ei löytynyt. Tarkista joukkueen ja kilpailun tunniste.")
+    (HERE / "taso-ottelut.txt").write_text("\n".join(rivit) + "\n", encoding="utf-8")
+    (HERE / "taso-logot.txt").write_text("".join(f"{n}; {u}\n" for n, u in sorted(logot.items())), encoding="utf-8")
+    print(f"{len(rivit)} ottelua, {len(logot)} vastustajan logoa.")
+    print("Seuraavaksi: python3 tee_lista.py taso-ottelut.txt --logot taso-logot.txt")
+
+
+if __name__ == "__main__":
+    main()

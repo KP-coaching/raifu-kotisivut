@@ -1,0 +1,95 @@
+#!/usr/bin/env python3
+"""Hakee ottelut Tasosta ja kirjoittaa julkaistavan ottelut.json-tiedoston.
+
+Tiedostoon tulee vain julkaistavat kentät. Jos haku epäonnistuu tai tulos näyttää
+vajaalta, vanhaa tiedostoa EI korvata ja ohjelma päättyy virhekoodilla.
+
+  python3 vie_json.py --joukkue 104631 --kilpailu splfs2627 --ulos ottelut.json
+  --salli-muutos   hyväksyy otteluiden tai tulosten vähenemisen (kun muutos on tarkistettu käsin)
+"""
+import argparse, datetime as dt, json, os, pathlib, sys, tempfile
+
+import hae_taso
+import tee_lista
+
+LOGO_ALKU = "https://cdn.torneopal.net/"
+
+
+def rakenna(rivit, logot, kilpailu, nyt):
+    ottelut = []
+    for nro, rivi in enumerate(rivit, 1):
+        o = tee_lista.jasenna(rivi, nro)  # sama jäsennys ja tarkistus kuin käsin päivityksessä
+        logo = logot.get(o["vastustaja"], "")
+        ottelut.append({
+            "pvm": f'{o["pvm"]:%Y-%m-%d}',
+            "klo": f'{o["pvm"]:%H:%M}' if o["kello"] else "",
+            "koti": o["koti"],
+            "vastustaja": o["vastustaja"],
+            "paikka": o["paikka"],
+            "tulos": o["tulos"],
+            "logo": logo if logo.startswith(LOGO_ALKU) else "",
+        })
+    ottelut.sort(key=lambda o: (o["pvm"], o["klo"]))
+    return {"versio": 1, "kilpailu": kilpailu, "paivitetty": nyt.strftime("%Y-%m-%dT%H:%M:%SZ"), "ottelut": ottelut}
+
+
+def tarkista(uusi, vanha, salli_muutos=False):
+    """Palauttaa virheilmoituksen tai None."""
+    if not uusi["ottelut"]:
+        return "Haku ei palauttanut yhtään ottelua."
+    if len(uusi["ottelut"]) > 80:
+        return "Otteluita on epäilyttävän paljon. Tarkista kilpailun tunniste."
+    if not vanha or salli_muutos:
+        return None
+    if vanha.get("kilpailu") != uusi["kilpailu"]:
+        return "Kilpailu on eri kuin edellisessä tiedostossa."
+    n_ennen, n_nyt = len(vanha["ottelut"]), len(uusi["ottelut"])
+    if n_nyt < n_ennen - 1:
+        return f"Otteluiden määrä putosi {n_ennen} -> {n_nyt}."
+    t_ennen = sum(bool(o["tulos"]) for o in vanha["ottelut"])
+    t_nyt = sum(bool(o["tulos"]) for o in uusi["ottelut"])
+    if t_nyt < t_ennen:
+        return f"Tulosten määrä putosi {t_ennen} -> {t_nyt}."
+    return None
+
+
+def kirjoita(polku, tiedot):
+    """Kirjoittaa tiedoston kokonaan tai ei lainkaan."""
+    sisalto = json.dumps(tiedot, ensure_ascii=False, indent=1) + "\n"
+    fd, tmp = tempfile.mkstemp(dir=polku.parent, suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        f.write(sisalto)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, polku)
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--joukkue", required=True)
+    ap.add_argument("--kilpailu", required=True)
+    ap.add_argument("--ulos", default="ottelut.json")
+    ap.add_argument("--salli-muutos", action="store_true")
+    a = ap.parse_args(argv)
+    avain = hae_taso.lue_env().get("PALLOLIITTO_API_KEY")
+    if not avain:
+        sys.exit("PALLOLIITTO_API_KEY puuttuu.")
+    polku = pathlib.Path(a.ulos).resolve()
+    vanha = None
+    if polku.exists():
+        try:
+            vanha = json.loads(polku.read_text(encoding="utf-8"))
+        except ValueError:
+            sys.exit("Vanha tiedosto on viallinen. Tarkista se käsin ennen korvaamista.")
+    rivit, logot = hae_taso.ottelurivit(hae_taso.hae_ottelut(avain, a.joukkue, a.kilpailu), a.joukkue)
+    uusi = rakenna(rivit, logot, a.kilpailu, dt.datetime.now(dt.timezone.utc))
+    virhe = tarkista(uusi, vanha, a.salli_muutos)
+    if virhe:
+        sys.exit(f"Ei päivitetty: {virhe}")
+    kirjoita(polku, uusi)
+    muuttui = not vanha or vanha.get("ottelut") != uusi["ottelut"]
+    print(f'{len(uusi["ottelut"])} ottelua, {sum(bool(o["tulos"]) for o in uusi["ottelut"])} tulosta. '
+          f'{"Ottelutiedot muuttuivat." if muuttui else "Vain päivitysaika muuttui."}')
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,28 @@
+name: Hae ottelut
+
+# Vaiheessa 2 vain käsin käynnistettävä koehaku. Ajastus ja julkaisu lisätään vaiheessa 3.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  hae:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Testit (ei verkkoa eikä avainta)
+        run: python3 -B tests/test_vienti.py
+      - name: Hae ottelut Tasosta
+        env:
+          PALLOLIITTO_API_KEY: ${{ secrets.PALLOLIITTO_API_KEY }}
+        run: python3 -B sivut/otteluohjelma/vie_json.py --joukkue 104631 --kilpailu splfs2627 --ulos ottelut.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ottelut
+          path: ottelut.json
+          retention-days: 7
