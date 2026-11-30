@@ -147,7 +147,8 @@ def lisaa_paivitys(lohkon_html, osoite, kilpailu, luotu=None):
                    f' data-rf-luotu="{luotu}"')
     merkki = '<div class="rf-ol"'
     assert lohkon_html.count(merkki) == 1
-    js = (HERE / "paivitys.js").read_text(encoding="ascii")
+    # Tyhjät rivit pois, ettei WordPress lisää niiden kohdalle kappaletageja skriptin sisään.
+    js = "".join(r + "\n" for r in (HERE / "paivitys.js").read_text(encoding="ascii").splitlines() if r.strip())
     return lohkon_html.replace(merkki, merkki + attribuutit), f"<script>\n{js}</script>\n"
 
 
@@ -158,6 +159,7 @@ def main():
     ap.add_argument("--logot", default=HERE / "logot.txt")
     ap.add_argument("--paivitys-url", help="ottelut.json-tiedoston https-osoite; lisää automaattisen päivityksen")
     ap.add_argument("--kilpailu", help="kilpailutunniste, jota päivityksen tiedoilta vaaditaan")
+    ap.add_argument("--luotu", help="varalistan tietojen aika (UTC, esim. 2026-11-30T13:33:48Z); oletus on nyt")
     a = ap.parse_args()
     rivit = pathlib.Path(a.tiedosto).read_text(encoding="utf-8").splitlines()
     ottelut = [jasenna(r, i) for i, r in enumerate(rivit, 1) if r.strip() and not r.lstrip().startswith("#")]
@@ -172,7 +174,7 @@ def main():
     if a.paivitys_url:
         if not a.kilpailu:
             sys.exit("--paivitys-url vaatii myös --kilpailu-tunnisteen.")
-        b, skripti = lisaa_paivitys(b, a.paivitys_url, a.kilpailu)
+        b, skripti = lisaa_paivitys(b, a.paivitys_url, a.kilpailu, a.luotu)
     # Ääkköset ja viivat HTML-koodeina, jotta ne eivät rikkoudu kopioitaessa ja liitettäessä.
     # Skriptiin niitä ei saa tehdä, joten paivitys.js pidetään valmiiksi ASCII-merkkeinä.
     b = b.encode("ascii", "xmlcharrefreplace").decode("ascii") + skripti
