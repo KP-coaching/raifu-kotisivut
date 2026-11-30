@@ -9,7 +9,7 @@ on:
         default: false
   # Ajat ovat UTC-aikaa. GitHub voi viivästyttää ajastettuja ajoja.
   schedule:
-    - cron: "17 * * * *"          # kerran tunnissa
+    - cron: "7 * * * *"           # kerran tunnissa
     - cron: "*/15 10-19 * * 6,0"  # viikonlopun peliajat 15 minuutin välein
 
 permissions:
