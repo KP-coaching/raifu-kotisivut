@@ -1,0 +1,249 @@
+{
+ "versio": 1,
+ "kilpailu": "splfs2627",
+ "paivitetty": "2026-11-30T13:33:48Z",
+ "ottelut": [
+  {
+   "pvm": "2026-09-19",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "GFT",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "3–0",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2825x.png"
+  },
+  {
+   "pvm": "2026-09-26",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "HIFK FS",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "8–6",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/82x.png"
+  },
+  {
+   "pvm": "2026-10-17",
+   "klo": "13:15",
+   "koti": false,
+   "vastustaja": "FC Nokia",
+   "paikka": "AGCO Power Arena",
+   "tulos": "0–4",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2829x.png"
+  },
+  {
+   "pvm": "2026-10-25",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "FC Seinäjoki",
+   "paikka": "Seinäjoen Urheilutalo",
+   "tulos": "1–7",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/460x.png"
+  },
+  {
+   "pvm": "2026-10-31",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "PU-62",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "7–1",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2909x.png"
+  },
+  {
+   "pvm": "2026-11-08",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "Riemu",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "9–0",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2442x.png"
+  },
+  {
+   "pvm": "2026-11-14",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "FC Sport Vaasa",
+   "paikka": "Vamian Hansakampus",
+   "tulos": "1–14",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3087x.png"
+  },
+  {
+   "pvm": "2026-11-28",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "FC Halikko",
+   "paikka": "Salohalli",
+   "tulos": "2–6",
+   "lopputulos": "voitto",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/150x.png"
+  },
+  {
+   "pvm": "2026-12-05",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "PaRi",
+   "paikka": "Jyväskylän monitoimitalo",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3039x.png"
+  },
+  {
+   "pvm": "2026-12-12",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "Ilves FS",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/21x.png"
+  },
+  {
+   "pvm": "2026-12-19",
+   "klo": "16:00",
+   "koti": false,
+   "vastustaja": "Mad Max",
+   "paikka": "Valkeakosken Liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3275x.png"
+  },
+  {
+   "pvm": "2027-01-02",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "FC Sport Vaasa",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3087x.png"
+  },
+  {
+   "pvm": "2027-01-06",
+   "klo": "14:00",
+   "koti": false,
+   "vastustaja": "Riemu",
+   "paikka": "Jyväskylän monitoimitalo",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2442x.png"
+  },
+  {
+   "pvm": "2027-01-09",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "Ilves FS",
+   "paikka": "Kauppi Sports Center 1",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/21x.png"
+  },
+  {
+   "pvm": "2027-01-16",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "FC Nokia",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2829x.png"
+  },
+  {
+   "pvm": "2027-01-30",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "PaRi",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3039x.png"
+  },
+  {
+   "pvm": "2027-02-06",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "FC Seinäjoki",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/460x.png"
+  },
+  {
+   "pvm": "2027-02-07",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "FC Halikko",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/150x.png"
+  },
+  {
+   "pvm": "2027-02-13",
+   "klo": "13:15",
+   "koti": false,
+   "vastustaja": "GFT",
+   "paikka": "Matinkylän liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2825x.png"
+  },
+  {
+   "pvm": "2027-02-21",
+   "klo": "13:00",
+   "koti": true,
+   "vastustaja": "Mad Max",
+   "paikka": "Kerttulan liikuntahalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/3275x.png"
+  },
+  {
+   "pvm": "2027-02-27",
+   "klo": "14:00",
+   "koti": false,
+   "vastustaja": "PU-62",
+   "paikka": "Rantakeidas LS",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/2909x.png"
+  },
+  {
+   "pvm": "2027-03-06",
+   "klo": "13:00",
+   "koti": false,
+   "vastustaja": "HIFK FS",
+   "paikka": "Pirkkolan palloiluhalli",
+   "tulos": "",
+   "lopputulos": "",
+   "tapa": "",
+   "logo": "https://cdn.torneopal.net/logo/palloliitto/82x.png"
+  }
+ ]
+}
