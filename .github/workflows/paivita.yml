@@ -21,8 +21,14 @@ jobs:
         env:
           PALLOLIITTO_API_KEY: ${{ secrets.PALLOLIITTO_API_KEY }}
         run: python3 -B sivut/otteluohjelma/vie_json.py --joukkue 104631 --kilpailu splfs2627 --ulos ottelut.json
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ottelut
-          path: ottelut.json
-          retention-days: 7
+      # Artefaktia ei tallenneta: se kuluttaisi tilin yhteistä tallennustilaa. Tulos tarkistetaan lokiin.
+      - name: Tarkista tulostiedosto
+        run: |
+          python3 -B - <<'PY'
+          import json
+          d = json.load(open("ottelut.json", encoding="utf-8"))
+          o = d["ottelut"]
+          sallitut = {"pvm", "klo", "koti", "vastustaja", "paikka", "tulos", "lopputulos", "tapa", "logo"}
+          assert all(set(x) == sallitut for x in o), "ylimaaraisia kenttia"
+          print("ottelut", len(o), "| tulokset", sum(bool(x["tulos"]) for x in o), "| logot", sum(bool(x["logo"]) for x in o), "| vain sallitut kentat")
+          PY
