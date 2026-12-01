@@ -125,18 +125,22 @@ def ottelurivit(ottelut, joukkue):
 
 
 def muoto_ja_seuraava(ottelut, tunnus, tanaan):
-    """Tulospalvelun "5 viim" (vanhin ensin, V/T/H) ja "Seuraava" (vastustajan nimi) lohkon otteluista."""
+    """Tulospalvelun "5 viim" (vanhin ensin, V/T/H), "Seuraava" ja jatkomerkit lohkon otteluista.
+
+    Kolmas arvo on 0/1 per ottelu: 1 = ratkesi jatkoajalla tai voittomaalikilpailussa."""
     omat = sorted((o for o in ottelut if tunnus in (str(o.get("team_A_id")), str(o.get("team_B_id")))),
                   key=lambda o: (str(o.get("date") or ""), str(o.get("time") or "")))
-    muoto, seuraava = "", ""
+    muoto, seuraava, jatko = "", "", ""
     for o in omat:
         tila = str(o.get("status") or "").lower()
         koti = str(o.get("team_A_id")) == tunnus
         if tila == "played" and str(o.get("fs_A") or "").isdigit() and str(o.get("fs_B") or "").isdigit():
-            muoto += {"voitto": "V", "tasapeli": "T", "tappio": "H"}[ratkaisu(o, koti).split("|")[0]]
+            osat = ratkaisu(o, koti).split("|")
+            muoto += {"voitto": "V", "tasapeli": "T", "tappio": "H"}[osat[0]]
+            jatko += "1" if len(osat) > 1 and osat[0] != "tasapeli" else "0"
         elif not seuraava and tila in ("fixture", "planned") and str(o.get("date") or "") >= tanaan:
             seuraava = siisti(o.get("team_B_name" if koti else "team_A_name"))[:60]
-    return muoto[-5:], seuraava
+    return muoto[-5:], seuraava, jatko[-5:]
 
 
 def jatkotasot(lohko, joukkueita):
@@ -170,14 +174,14 @@ def sarjataulukko_riveiksi(taulu, joukkue, ottelut=(), logot=None, tanaan=None, 
         if not nimi or len(nimi) > 60:
             raise ValueError("joukkueen nimi puuttuu tai on liian pitkä")
         tunnus = str(r.get("team_id"))
-        muoto, seuraava = muoto_ja_seuraava(ottelut, tunnus, tanaan)
+        muoto, seuraava, jatko5 = muoto_ja_seuraava(ottelut, tunnus, tanaan)
         logo = str(logot.get(tunnus) or "")
         # v3, v2, v1, v0 = Tulospalvelun sarakkeet 3, 2, 1 ja 0 (ottelut, joista joukkue sai kyseisen pistemäärän).
         rivit.append({"sija": luku(r, "current_standing"), "joukkue": nimi, "oma": tunnus == joukkue,
                       "pelit": luku(r, "matches_played"), "v3": luku(r, "matches_won"), "v2": luku(r, "matches_tiedwon"),
                       "v1": luku(r, "matches_tied"), "v0": luku(r, "matches_lost"), "tehdyt": luku(r, "goals_for"),
                       "paastetyt": luku(r, "goals_against"), "pisteet": luku(r, "points"), "muoto": muoto,
-                      "seuraava": seuraava,
+                      "seuraava": seuraava, "jatko5": jatko5,
                       "logo": logo if logo.startswith("https://cdn.torneopal.net/") and "?" not in logo else ""})
     if not 2 <= len(rivit) <= 30 or sum(r["oma"] for r in rivit) != 1:
         raise ValueError("rivien määrä on väärä tai oma joukkue puuttuu")

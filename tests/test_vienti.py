@@ -164,7 +164,7 @@ class Vienti(unittest.TestCase):
         self.assertEqual({k: rivi[k] for k in ("sija", "joukkue", "oma", "pelit", "v3", "v2", "v1", "v0", "tehdyt", "paastetyt", "pisteet")},
                          dict(sija=1, joukkue="RaiFu", oma=True, pelit=8, v3=6, v2=1, v1=0, v0=1, tehdyt=58, paastetyt=11, pisteet=24))
         self.assertEqual(set(rivi) - {"sija", "joukkue", "oma", "pelit", "v3", "v2", "v1", "v0", "tehdyt", "paastetyt", "pisteet"},
-                         {"muoto", "seuraava", "logo", "jatko", "jatko_nimi"})
+                         {"muoto", "seuraava", "logo", "jatko", "jatko_nimi", "jatko5"})
         self.assertNotIn("EI SAA", self.polku.read_text())
 
     def test_jatkomerkinnat(self):
@@ -183,8 +183,14 @@ class Vienti(unittest.TestCase):
         ottelut += [m(7, "2026-10-20", "9", "5"), m(8, "2026-10-21", "5", "9", ("2", "2")),
                     m(9, "2026-10-22", "5", "9", ("1", "0"), "Live"),
                     m(11, "2026-12-20", "5", "7", ("", ""), "Fixture"), m(10, "2026-12-05", "8", "5", ("", ""), "Fixture")]
-        self.assertEqual(hae_taso.muoto_ja_seuraava(ottelut, "5", "2026-12-01"), ("VVVHT", "J8"))
-        self.assertEqual(hae_taso.muoto_ja_seuraava([], "5", "2026-12-01"), ("", ""))
+        self.assertEqual(hae_taso.muoto_ja_seuraava(ottelut, "5", "2026-12-01"), ("VVVHT", "J8", "00000"))
+        self.assertEqual(hae_taso.muoto_ja_seuraava([], "5", "2026-12-01"), ("", "", ""))
+        # Jatkoaika (es-kentät) ja voittomaalikilpailu (ps-kentät) merkitään sekä voittajalle että häviäjälle
+        jatkot = [m(1, "2026-10-01", "5", "9", ("3", "2"), es_A="1", es_B="0"),
+                  m(2, "2026-10-02", "9", "5", ("4", "3"), ps_A="3", ps_B="2"),
+                  m(3, "2026-10-03", "5", "9", ("5", "1"))]
+        self.assertEqual(hae_taso.muoto_ja_seuraava(jatkot, "5", "2026-12-01"), ("VHV", "", "110"))
+        self.assertEqual(hae_taso.muoto_ja_seuraava(jatkot, "9", "2026-12-01"), ("HVH", "", "110"))
 
     def test_pelkka_taulukon_muutos_julkaistaan(self):
         self.aja_taulu(self.taulu())
