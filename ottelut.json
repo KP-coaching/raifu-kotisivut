@@ -1,7 +1,7 @@
 {
  "versio": 1,
  "kilpailu": "splfs2627",
- "paivitetty": "2026-11-30T23:25:09Z",
+ "paivitetty": "2026-12-01T07:34:54Z",
  "ottelut": [
   {
    "pvm": "2026-09-19",
@@ -247,7 +247,7 @@
   }
  ],
  "sarjataulukko": {
-  "tarkistettu": "2026-11-30T23:25:09Z",
+  "tarkistettu": "2026-12-01T07:34:54Z",
   "rivit": [
    {
     "sija": 1,
@@ -263,6 +263,7 @@
     "pisteet": 24,
     "muoto": "VVVVV",
     "seuraava": "PaRi",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2876x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -281,6 +282,7 @@
     "pisteet": 23,
     "muoto": "VVVVV",
     "seuraava": "RaiFu",
+    "jatko5": "00001",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/3039x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -299,6 +301,7 @@
     "pisteet": 20,
     "muoto": "VVVVV",
     "seuraava": "FC Nokia",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/82x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -317,6 +320,7 @@
     "pisteet": 13,
     "muoto": "HVHVV",
     "seuraava": "FC Sport Vaasa",
+    "jatko5": "00010",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/21x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -335,6 +339,7 @@
     "pisteet": 12,
     "muoto": "HVHVV",
     "seuraava": "Mad Max",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2909x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -353,6 +358,7 @@
     "pisteet": 10,
     "muoto": "HVVHH",
     "seuraava": "PU-62",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/3275x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -371,6 +377,7 @@
     "pisteet": 10,
     "muoto": "VHHHH",
     "seuraava": "FC Seinäjoki",
+    "jatko5": "00010",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/150x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -389,6 +396,7 @@
     "pisteet": 8,
     "muoto": "HHHVH",
     "seuraava": "HIFK FS",
+    "jatko5": "11000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2829x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -407,6 +415,7 @@
     "pisteet": 8,
     "muoto": "HHHHH",
     "seuraava": "Mad Max",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2825x.png",
     "jatko": 2,
     "jatko_nimi": ""
@@ -425,6 +434,7 @@
     "pisteet": 8,
     "muoto": "HVHHH",
     "seuraava": "FC Sport Vaasa",
+    "jatko5": "00001",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2442x.png",
     "jatko": 2,
     "jatko_nimi": ""
@@ -443,6 +453,7 @@
     "pisteet": 6,
     "muoto": "HHVHV",
     "seuraava": "Ilves FS",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/3087x.png",
     "jatko": 3,
     "jatko_nimi": "Liigakarsintaan"
@@ -461,6 +472,7 @@
     "pisteet": 5,
     "muoto": "HHVHH",
     "seuraava": "FC Halikko",
+    "jatko5": "00000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/460x.png",
     "jatko": 4,
     "jatko_nimi": "Futsal-Ykköseen"
