@@ -1,7 +1,7 @@
 {
  "versio": 1,
  "kilpailu": "splfs2627",
- "paivitetty": "2026-12-12T17:57:53Z",
+ "paivitetty": "2026-12-13T23:42:26Z",
  "ottelut": [
   {
    "pvm": "2026-09-19",
@@ -247,7 +247,7 @@
   }
  ],
  "sarjataulukko": {
-  "tarkistettu": "2026-12-12T17:57:53Z",
+  "tarkistettu": "2026-12-13T23:42:26Z",
   "rivit": [
    {
     "sija": 1,
@@ -291,17 +291,17 @@
     "sija": 3,
     "joukkue": "PaRi",
     "oma": false,
-    "pelit": 9,
-    "v3": 7,
+    "pelit": 10,
+    "v3": 8,
     "v2": 1,
     "v1": 0,
     "v0": 1,
-    "tehdyt": 34,
-    "paastetyt": 15,
-    "pisteet": 23,
-    "muoto": "VVVVH",
-    "seuraava": "FC Halikko",
-    "jatko5": "00010",
+    "tehdyt": 39,
+    "paastetyt": 17,
+    "pisteet": 26,
+    "muoto": "VVVHV",
+    "seuraava": "HIFK FS",
+    "jatko5": "00100",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/3039x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
@@ -367,17 +367,17 @@
     "sija": 7,
     "joukkue": "FC Halikko",
     "oma": false,
-    "pelit": 9,
+    "pelit": 10,
     "v3": 4,
     "v2": 0,
     "v1": 1,
-    "v0": 4,
-    "tehdyt": 22,
-    "paastetyt": 26,
+    "v0": 5,
+    "tehdyt": 24,
+    "paastetyt": 31,
     "pisteet": 13,
-    "muoto": "HHHHV",
-    "seuraava": "PaRi",
-    "jatko5": "00100",
+    "muoto": "HHHVH",
+    "seuraava": "GFT",
+    "jatko5": "01000",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/150x.png",
     "jatko": 1,
     "jatko_nimi": "Puolivälieriin"
