@@ -1,7 +1,7 @@
 {
  "versio": 1,
  "kilpailu": "splfs2627",
- "paivitetty": "2026-12-18T14:53:05Z",
+ "paivitetty": "2026-12-18T19:38:52Z",
  "ottelut": [
   {
    "pvm": "2026-09-19",
@@ -247,7 +247,7 @@
   }
  ],
  "sarjataulukko": {
-  "tarkistettu": "2026-12-18T14:53:05Z",
+  "tarkistettu": "2026-12-18T19:38:52Z",
   "rivit": [
    {
     "sija": 1,
@@ -365,6 +365,25 @@
    },
    {
     "sija": 7,
+    "joukkue": "Riemu",
+    "oma": false,
+    "pelit": 11,
+    "v3": 4,
+    "v2": 0,
+    "v1": 2,
+    "v0": 5,
+    "tehdyt": 32,
+    "paastetyt": 53,
+    "pisteet": 14,
+    "muoto": "HHHVV",
+    "seuraava": "GFT",
+    "jatko5": "00100",
+    "logo": "https://cdn.torneopal.net/logo/palloliitto/2442x.png",
+    "jatko": 1,
+    "jatko_nimi": "Puolivälieriin"
+   },
+   {
+    "sija": 8,
     "joukkue": "FC Halikko",
     "oma": false,
     "pelit": 10,
@@ -383,39 +402,20 @@
     "jatko_nimi": "Puolivälieriin"
    },
    {
-    "sija": 8,
-    "joukkue": "Riemu",
-    "oma": false,
-    "pelit": 10,
-    "v3": 3,
-    "v2": 0,
-    "v1": 2,
-    "v0": 5,
-    "tehdyt": 27,
-    "paastetyt": 50,
-    "pisteet": 11,
-    "muoto": "VHHHV",
-    "seuraava": "FC Nokia",
-    "jatko5": "00010",
-    "logo": "https://cdn.torneopal.net/logo/palloliitto/2442x.png",
-    "jatko": 1,
-    "jatko_nimi": "Puolivälieriin"
-   },
-   {
     "sija": 9,
     "joukkue": "FC Nokia",
     "oma": false,
-    "pelit": 10,
+    "pelit": 11,
     "v3": 2,
     "v2": 0,
     "v1": 3,
-    "v0": 5,
-    "tehdyt": 25,
-    "paastetyt": 38,
+    "v0": 6,
+    "tehdyt": 28,
+    "paastetyt": 43,
     "pisteet": 9,
-    "muoto": "HVHHH",
-    "seuraava": "Riemu",
-    "jatko5": "00001",
+    "muoto": "VHHHH",
+    "seuraava": "Mad Max",
+    "jatko5": "00010",
     "logo": "https://cdn.torneopal.net/logo/palloliitto/2829x.png",
     "jatko": 2,
     "jatko_nimi": ""
